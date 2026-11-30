@@ -213,9 +213,16 @@
     opacity: 0.9;
   }
 
+  .reg-item-img {
+    width: 120px; height: 120px;
+    margin-bottom: 1.1rem;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+
   .reg-item-name {
     font-family: 'Cinzel', serif;
-    font-size: 0.76rem;
+    font-size: 0.88rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--burgundy-deep);
@@ -226,21 +233,21 @@
   .reg-item-collection {
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
-    font-size: 0.94rem;
+    font-size: 1.08rem;
     color: var(--rule);
     margin-bottom: 0.7rem;
   }
 
   .reg-item-price {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 1.2rem;
+    font-size: 1.35rem;
     color: var(--burgundy);
     margin-bottom: 0.4rem;
   }
 
   .reg-item-qty {
     font-family: 'Cinzel', serif;
-    font-size: 0.56rem;
+    font-size: 0.65rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--mid);
@@ -438,7 +445,7 @@
     .how-it-works { grid-template-columns: 1fr; gap: 0.5rem; }
     .reg-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
     .reg-item { padding: 1.5rem 1rem 1.3rem; }
-    .reg-item-name { font-size: 0.68rem; }
+    .reg-item-name { font-size: 0.8rem; }
     .collection-label::before { left: 0.5rem; width: 30px; }
     .collection-label::after  { right: 0.5rem; width: 30px; }
     .modal input, .modal select { font-size: 16px; }
@@ -538,20 +545,22 @@ const COLLECTIONS = [
   {
     name: "Tiffany T True &amp; Tiffany Toile · Fine China",
     items: [
-      { id: "ttt-dinner-blue", name: "Tiffany T True Dinner Plate", icon: "plate", price: "$160", qty: 12, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-t-porcelain-tableware-73242290.html", note: "Tiffany Blue&reg; · Limoges porcelain, 10.4\"" },
-      { id: "toile-coffeepot-blue", name: "Tiffany Toile Coffee Pot", icon: "teapot", price: "$610", qty: 1, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-toile-bone-tableware-74157173.html", note: "Tiffany Blue&reg; bone china" },
-      { id: "toile-dessert-multi", name: "Tiffany Toile Dessert Plates, Set of Six", icon: "plate", price: "$660", qty: 1, url: "https://www.tiffany.com/home-accessories/tableware/bone-tableware-74156002.html", note: "Multi-color set of six · bone china" },
-      { id: "toile-teacups", name: "Tiffany Toile Teacups", icon: "cup", price: "Verify", qty: 6, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-toile-bone-tableware-74156983.html", note: "3 pink &amp; 3 blue · bone china" },
-      { id: "toile-platter-blue", name: "Tiffany Toile Platter", icon: "platter", price: "Verify", qty: 1, url: "https://www.tiffany.com/home-accessories/decor/tiffany-toile-bone-decor-74156851.html", note: "Tiffany Blue&reg; bone china" },
-      { id: "ttt-serving-bowl-blue", name: "Tiffany T True Serving Bowl", icon: "bowl", price: "Verify", qty: 1, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-t-porcelain-tableware-74601111.html", note: "Tiffany Blue&reg; porcelain" }
+      { id: "ttt-dinner-blue", name: "Tiffany T True Dinner Plate", icon: "plate", img: "https://media.tiffany.com/is/image/tco/73242290_TABLE_MAIN1X1?hei=400&wid=400&fmt=webp", price: "$160", qty: 12, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-t-porcelain-tableware-73242290.html", note: "Tiffany Blue&reg; · Limoges porcelain, 10.4\"" },
+      { id: "toile-coffeepot-blue", name: "Tiffany Toile Coffee Pot", icon: "teapot", img: "https://media.tiffany.com/is/image/tco/74157173_TABLE_MAIN1X1?hei=400&wid=400&fmt=webp", price: "$610", qty: 1, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-toile-bone-tableware-74157173.html", note: "Tiffany Blue&reg; bone china" },
+      { id: "toile-dessert-multi", name: "Tiffany Toile Dessert Plates, Set of Six", icon: "plate", img: "https://media.tiffany.com/is/image/tco/74156002_PLW_MAIN1X1?hei=400&wid=400&fmt=webp", price: "$660", qty: 1, url: "https://www.tiffany.com/home-accessories/tableware/bone-tableware-74156002.html", note: "Multi-color set of six · bone china" },
+      { id: "toile-teacups", name: "Tiffany Toile Teacups", icon: "cup", img: "https://media.tiffany.com/is/image/tco/74156983_MUG_MAIN1X1?hei=400&wid=400&fmt=webp", price: "Verify", qty: 6, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-toile-bone-tableware-74156983.html", note: "3 pink &amp; 3 blue · bone china" },
+      { id: "toile-platter-blue", name: "Tiffany Toile Platter", icon: "platter", img: "https://media.tiffany.com/is/image/tco/74156851_TABLE_MAIN1X1?hei=400&wid=400&fmt=webp", price: "Verify", qty: 1, url: "https://www.tiffany.com/home-accessories/decor/tiffany-toile-bone-decor-74156851.html", note: "Tiffany Blue&reg; bone china" },
+      { id: "ttt-serving-bowl-blue", name: "Tiffany T True Serving Bowl", icon: "bowl", img: "https://media.tiffany.com/is/image/tco/74601111_TABLE_MAIN1X1?hei=400&wid=400&fmt=webp", price: "Verify", qty: 1, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-t-porcelain-tableware-74601111.html", note: "Tiffany Blue&reg; porcelain" },
+      { id: "ttt-bread-butter", name: "Tiffany T True Bread &amp; Butter Plates", icon: "plate", img: "https://media.tiffany.com/is/image/tco/73242479_TABLE_MAIN1X1?hei=400&wid=400&fmt=webp", price: "Verify", qty: 12, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-t-porcelain-tableware-73242479.html", note: "Tiffany Blue&reg; · Limoges porcelain, 6.3\"" }
     ]
   },
   {
     name: "Tiffany T · Crystal",
     items: [
-      { id: "ttc-highball", name: "Tiffany T Highball Glasses", icon: "glass", price: "Verify", qty: 12, url: "https://www.tiffany.com/home-accessories/bar-drinkware/tiffany-t-crystal-glass-bar-drinkware-73921899.html", note: "Crystal" },
-      { id: "ttc-bowl", name: "Tiffany T Crystal Bowl", icon: "bowl", price: "Verify", qty: 1, url: "https://www.tiffany.com/home-accessories/decor/tiffany-t-crystal-glass-decor-75023650.html", note: "Crystal" },
-      { id: "ttc-platter", name: "Tiffany T Crystal Platter", icon: "platter", price: "Verify", qty: 1, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-t-crystal-glass-tableware-75016255.html", note: "Crystal" }
+      { id: "ttc-highball", name: "Tiffany T Highball Glasses", icon: "glass", img: "https://media.tiffany.com/is/image/tco/73921899_PLW_MAIN1X1?hei=400&wid=400&fmt=webp", price: "Verify", qty: 12, url: "https://www.tiffany.com/home-accessories/bar-drinkware/tiffany-t-crystal-glass-bar-drinkware-73921899.html", note: "Crystal" },
+      { id: "ttc-oldfashioned", name: "Tiffany T Old Fashioned Glasses", icon: "glass", img: "https://media.tiffany.com/is/image/tco/73921821_PLW_MAIN1X1?hei=400&wid=400&fmt=webp", price: "$110", qty: 12, url: "https://www.tiffany.com/home-accessories/bar-drinkware/tiffany-t-crystal-glass-bar-drinkware-2031782299.html", note: "Crystal" },
+      { id: "ttc-bowl", name: "Tiffany T Crystal Bowl", icon: "bowl", img: "https://media.tiffany.com/is/image/tco/75023650_BOWL_MAIN1X1?hei=400&wid=400&fmt=webp", price: "Verify", qty: 1, url: "https://www.tiffany.com/home-accessories/decor/tiffany-t-crystal-glass-decor-75023650.html", note: "Crystal" },
+      { id: "ttc-platter", name: "Tiffany T Crystal Platter", icon: "platter", img: "https://media.tiffany.com/is/image/tco/75016255_PLT_MAIN1X1?hei=400&wid=400&fmt=webp", price: "Verify", qty: 1, url: "https://www.tiffany.com/home-accessories/tableware/tiffany-t-crystal-glass-tableware-75016255.html", note: "Crystal" }
     ]
   }
 ];
@@ -594,7 +603,7 @@ function render() {
       const card = document.createElement('div');
       card.className = 'reg-item' + (isFull ? ' claimed-full' : '');
       card.innerHTML = `
-        ${ICONS[item.icon] || ICONS.plate}
+        ${item.img ? `<img class="reg-item-img" src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.outerHTML=ICONS['${item.icon}']||ICONS.plate">` : (ICONS[item.icon] || ICONS.plate)}
         <div class="reg-item-name">${item.name}</div>
         <div class="reg-item-collection">${item.note || ''}</div>
         <div class="reg-item-price">${item.price === "Verify" ? "See Tiffany &amp; Co." : item.price + " each"}</div>
