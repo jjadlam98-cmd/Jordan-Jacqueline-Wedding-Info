@@ -1160,57 +1160,59 @@
   .guest-lookup-status {
     font-family: 'EB Garamond', serif;
     font-style: italic;
-    font-size: 0.85rem;
-    color: rgba(250,240,241,0.5);
-    margin-top: 0.7rem;
+    font-size: 1.02rem;
+    line-height: 1.5;
+    color: rgba(250,240,241,0.6);
+    margin: 0.7rem 0;
     min-height: 1.2rem;
   }
   .guest-lookup-status.found { color: #A9D8C4; }
   .guest-lookup-status.notfound { color: #E0A8A8; }
 
-  /* ── DYNAMIC GUEST COUNT SECTION ────────────── */
-  #guest-count-section {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    padding: 1.3rem 1.4rem;
-    margin-bottom: 1rem;
-  }
-  #guest-count-section label {
-    font-family: 'Cinzel', serif;
-    font-size: 0.56rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--gold-pale);
-    display: block;
-    margin-bottom: 0.7rem;
-  }
-  #guest-count-section select {
-    width: 100%;
+  /* ── RSVP PARTY ─────────────────────────────── */
+  .rsvp-details { display: grid; gap: 1rem; }
+  .rsvp-details[hidden], .rsvp-done[hidden], .btn-add-guest[hidden] { display: none; }
+  #guest-choices { display: grid; gap: 0.6rem; }
+  .guest-choice {
+    text-align: left; cursor: pointer; width: 100%;
     background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.13);
-    color: var(--blush-light);
-    padding: 0.85rem 1rem;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
-    outline: none;
-    margin-bottom: 0.9rem;
-  }
-  .additional-guest-row {
-    display: flex;
-    gap: 0.6rem;
-    margin-bottom: 0.7rem;
-    align-items: center;
-  }
-  .additional-guest-row input {
-    flex: 1;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.2);
     color: var(--blush-light);
     padding: 0.8rem 1rem;
     font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
-    outline: none;
+    font-size: 1.1rem;
+    transition: border-color 0.3s;
   }
+  .guest-choice:hover, .guest-choice:focus-visible { border-color: var(--gold-pale); }
+  .guest-choice small { display: block; font-family: 'EB Garamond', serif; font-style: italic; font-size: 0.92rem; opacity: 0.7; }
+  .party-guest {
+    border: 1px solid rgba(255,255,255,0.13);
+    background: rgba(255,255,255,0.04);
+    padding: 1.2rem 1.3rem;
+    margin: 0 0 1rem;
+    display: grid; gap: 0.8rem;
+    text-align: left; min-width: 0;
+  }
+  .party-guest:last-child { margin-bottom: 0; }
+  .party-head { display: flex; gap: 0.6rem; align-items: center; }
+  .party-name { flex: 1; font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: var(--blush-light); }
+  .party-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .party-toggle label { position: relative; cursor: pointer; }
+  .party-toggle input { position: absolute; inset: 0; opacity: 0; padding: 0; cursor: pointer; }
+  .party-toggle span {
+    display: block; text-align: center;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 0.8rem 0.4rem;
+    font-family: 'EB Garamond', serif; font-size: 1.02rem;
+    color: var(--blush-light);
+    transition: background 0.25s, color 0.25s;
+  }
+  .party-toggle input:checked + span { background: var(--gold-pale); border-color: var(--gold-pale); color: var(--burgundy-deep); }
+  .party-toggle input:focus-visible + span { outline: 2px solid var(--gold-pale); outline-offset: 2px; }
+  .rsvp-error { font-family: 'EB Garamond', serif; font-size: 1.05rem; line-height: 1.5; color: #F0B9B9; min-height: 1.2rem; }
+  .btn-rsvp:disabled, .btn-lookup:disabled { opacity: 0.6; cursor: default; }
+  .rsvp-done { border: 1px solid rgba(255,255,255,0.18); padding: 2rem 1.5rem; outline: none; color: var(--blush-light); font-family: 'EB Garamond', serif; font-size: 1.1rem; line-height: 1.7; }
+  .rsvp-done h3 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-style: italic; font-size: 1.8rem; line-height: 1.25; margin-bottom: 0.8rem; }
   .btn-remove-guest {
     font-family: 'Cinzel', serif;
     font-size: 1rem;
@@ -1238,14 +1240,6 @@
     transition: border-color 0.3s, color 0.3s;
   }
   .btn-add-guest:hover { border-color: var(--gold-pale); color: var(--gold-light); }
-  .guest-count-note {
-    font-family: 'EB Garamond', serif;
-    font-style: italic;
-    font-size: 0.85rem;
-    color: rgba(250,240,241,0.5);
-    margin-bottom: 0.9rem;
-  }
-
 
   /* ── GALLERY CAROUSEL ──────────────────────── */
   #gallery { background: var(--burgundy-deep); padding-bottom: 4rem; }
@@ -1976,32 +1970,27 @@
 
   <!-- RSVP FORM -->
   <div class="rsvp-form reveal" id="rsvp-form-wrap">
-    <div class="guest-lookup">
+    <form class="guest-lookup" id="guest-lookup-form" novalidate>
       <label for="guest-lookup-input">Find your invitation</label>
       <div class="guest-lookup-row">
-        <input type="text" id="guest-lookup-input" placeholder="Type your full name…" />
-        <button type="button" class="btn-lookup" onclick="lookupGuest()">Find Me</button>
+        <input type="text" id="guest-lookup-input" placeholder="First and last name…" autocomplete="name" />
+        <button type="submit" class="btn-lookup" id="btn-lookup">Find Me</button>
       </div>
-      <p class="guest-lookup-status" id="guest-lookup-status"></p>
-    </div>
+      <p class="guest-lookup-status" id="guest-lookup-status" role="status" aria-live="polite"></p>
+      <div id="guest-choices"></div>
+    </form>
 
-    <div class="form-row">
-      <input type="text" id="rsvp-first" placeholder="First Name" />
-      <input type="text" id="rsvp-last" placeholder="Last Name" />
-    </div>
-    <input type="email" id="rsvp-email" placeholder="Email Address" />
-    <select id="rsvp-attending">
-      <option value="" disabled selected>Will you be attending?</option>
-      <option>Joyfully accepts</option>
-      <option>Regretfully declines</option>
-    </select>
+    <!-- Shown once an invitation is found -->
+    <form id="rsvp-details" class="rsvp-details" novalidate hidden>
+      <div id="rsvp-party"></div>
+      <button type="button" class="btn-add-guest" id="btn-add-guest" hidden>+ Add a Guest</button>
+      <input type="email" id="rsvp-email" placeholder="Email address" aria-label="Email address" autocomplete="email" />
+      <textarea id="rsvp-note" placeholder="A note for the couple (optional)…" aria-label="A note for the couple"></textarea>
+      <button type="submit" class="btn-rsvp" id="btn-rsvp">Send Your Response</button>
+      <p class="rsvp-error" id="rsvp-error" role="alert"></p>
+    </form>
 
-    <!-- Number of Guests — only appears for parties larger than 1, -->
-    <!-- shape depends on the party size found via guest lookup     -->
-    <div id="guest-count-section" style="display:none;"></div>
-
-    <textarea id="rsvp-note" placeholder="Dietary restrictions or a note for the couple…"></textarea>
-    <button class="btn-rsvp" onclick="handleRsvp(event)">Send Your Response</button>
+    <div id="rsvp-done" class="rsvp-done" role="status" tabindex="-1" hidden></div>
   </div>
 </section>
 
@@ -2079,206 +2068,226 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-// ── Guest List Lookup (server-validated) ──────────────────────
-let guestVerified = false;
-let verifiedGuestRecord = null;
-let additionalGuestCount = 0; // how many extra name fields are currently rendered
+// ── Find the invitation ───────────────────────────────────────
+let invitation = null;   // { id, name, notes, people, maxParty }
+let rsvpReplyId = '';    // stays the same on a retry so a reply is never saved twice
+const $id = id => document.getElementById(id);
 
-async function lookupGuest() {
-  const nameInputRaw = document.getElementById('guest-lookup-input').value.trim();
-  const statusEl = document.getElementById('guest-lookup-status');
-  guestVerified = false;
-  verifiedGuestRecord = null;
-  clearGuestCountSection();
+function setLookupStatus(text, kind) {
+  $id('guest-lookup-status').textContent = text;
+  $id('guest-lookup-status').className = 'guest-lookup-status' + (kind ? ' ' + kind : '');
+}
 
-  if (!nameInputRaw) return;
+async function fetchJson(url, options = {}, ms = 25000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const res = await fetch(url, { ...options, signal: ctl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
 
-  if (!GUEST_LIST_API_URL) {
-    statusEl.textContent = "Guest lookup isn't set up yet — just fill in the form below.";
-    statusEl.className = 'guest-lookup-status';
+async function lookupGuest(e) {
+  if (e) e.preventDefault();
+  const typed = $id('guest-lookup-input').value.trim().replace(/\s+/g, ' ');
+  invitation = null;
+  $id('guest-choices').innerHTML = '';
+  $id('rsvp-details').hidden = true;
+  $id('rsvp-done').hidden = true;
+
+  if (typed.split(' ').length < 2) {
+    setLookupStatus('Please enter your first and last name.', 'notfound');
     return;
   }
-
-  statusEl.textContent = 'Searching…';
-  statusEl.className = 'guest-lookup-status';
-
+  setLookupStatus('Searching…');
+  $id('btn-lookup').disabled = true;
   try {
-    const res = await fetch(`${GUEST_LIST_API_URL}?name=${encodeURIComponent(nameInputRaw)}`);
-    if (!res.ok) throw new Error('lookup-failed');
-    const data = await res.json();
-
-    if (data.match) {
-      guestVerified = true;
-      verifiedGuestRecord = data;
-      statusEl.innerHTML = `Found your invitation under <strong>${escapeHtml(data.name)}</strong>. Please enter your details below.`;
-      statusEl.className = 'guest-lookup-status found';
-
-      // We intentionally do NOT auto-fill first/last name from the household
-      // invitation (e.g. "Mr. and Mrs. Thomas Kenny"), since a single guest's
-      // real name may differ. We leave those fields for the guest to complete.
-      // Email is pre-filled only if we have one on file.
-      if (data.email) document.getElementById('rsvp-email').value = data.email;
-
-      renderGuestCountSection(data.partySize);
-    } else {
-      statusEl.textContent = "We couldn't find that name on our guest list. If you believe this is an error, please reach out to us directly.";
-      statusEl.className = 'guest-lookup-status notfound';
+    const data = await fetchJson(`${GUEST_LIST_API_URL}?name=${encodeURIComponent(typed)}`);
+    if (data.error) throw new Error(data.error);
+    if (!data.match) {
+      setLookupStatus(data.reason === 'full-name'
+        ? 'Please enter your first and last name.'
+        : "We couldn't find that name. Please try it as it appears on your invitation, or reach out to us directly.", 'notfound');
+      return;
     }
+    const results = data.results || [legacyResult(data, typed)];
+    if (results.length === 1) chooseInvitation(results[0]);
+    else showChoices(results);
   } catch (err) {
     console.error('Guest list lookup failed', err);
-    statusEl.textContent = "We couldn't reach the guest list right now — please try again shortly.";
-    statusEl.className = 'guest-lookup-status notfound';
+    setLookupStatus("We couldn't reach the guest list right now. Please try again in a moment.", 'notfound');
+  } finally {
+    $id('btn-lookup').disabled = false;
   }
 }
 
-// ── Dynamic "Number of Guests" section ─────────────────────────
-// Party size 1 (or unspecified)  → section stays hidden entirely
-// Party size 2                   → a count dropdown + one field for the plus-one's name
-// Party size "3+" (open-ended)   → an "add another guest" flow, no fixed cap from the sheet
-const MAX_ADDITIONAL_GUESTS = 10; // sanity ceiling for the "3+" open-ended case
-
-function clearGuestCountSection() {
-  const section = document.getElementById('guest-count-section');
-  section.innerHTML = '';
-  section.style.display = 'none';
-  additionalGuestCount = 0;
+// Reads answers from the earlier version of the guest list script
+function legacyResult(data, typed) {
+  const size = String(data.partySize || '1');
+  return { id: '', name: data.name, notes: data.notes, people: [typed], maxParty: size.includes('+') ? 10 : (parseInt(size, 10) || 1) };
 }
 
-function renderGuestCountSection(partySizeRaw) {
-  const section = document.getElementById('guest-count-section');
-  const partySize = String(partySizeRaw || '').trim();
-
-  // Party of 1 or unknown/blank — no extra guest UI needed at all
-  if (!partySize || partySize === '1') {
-    section.style.display = 'none';
-    return;
-  }
-
-  section.style.display = 'block';
-
-  const numericSize = parseInt(partySize, 10);
-  const isOpenEnded = partySize.includes('+') || isNaN(numericSize);
-
-  if (isOpenEnded) {
-    // "3+" case — open-ended, guest adds as many names as needed
-    section.innerHTML = `
-      <label>Who's Coming With You?</label>
-      <p class="guest-count-note">Your invitation allows for additional guests. Please add their names below.</p>
-      <div id="additional-guest-rows"></div>
-      <button type="button" class="btn-add-guest" id="btn-add-guest-row">+ Add a Guest</button>
-    `;
-    document.getElementById('btn-add-guest-row').addEventListener('click', addGuestRow);
-    addGuestRow(); // start with one field
-  } else {
-    // Exact known party size (e.g. 2, 3, 4) — dropdown to choose how many
-    // are actually coming, then that many name fields appear
-    let options = '<option value="" disabled selected>How many will attend?</option>';
-    for (let i = 1; i <= numericSize; i++) {
-      options += `<option value="${i}">${i} — ${i === 1 ? 'Just myself' : `Myself & ${i - 1} guest${i - 1 > 1 ? 's' : ''}`}</option>`;
+function showChoices(results) {
+  setLookupStatus('We found more than one invitation. Which one is yours?', 'found');
+  results.forEach(r => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'guest-choice';
+    b.textContent = r.name;
+    if (r.notes) {
+      const small = document.createElement('small');
+      small.textContent = r.notes;
+      b.appendChild(small);
     }
-    section.innerHTML = `
-      <label>Number of Guests</label>
-      <select id="rsvp-guest-count">${options}</select>
-      <div id="additional-guest-rows"></div>
-    `;
-    document.getElementById('rsvp-guest-count').addEventListener('change', (e) => {
-      const chosen = parseInt(e.target.value, 10);
-      rebuildGuestRows(chosen - 1); // minus the main guest themselves
-    });
+    b.addEventListener('click', () => { $id('guest-choices').innerHTML = ''; chooseInvitation(r); });
+    $id('guest-choices').appendChild(b);
+  });
+}
+
+function chooseInvitation(r) {
+  invitation = r;
+  rsvpReplyId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  setLookupStatus(`Found your invitation: ${r.name}.` + (r.replied ? " We already have a reply from you. Sending a new one will replace it." : ''), 'found');
+  $id('rsvp-party').innerHTML = '';
+  $id('rsvp-error').textContent = '';
+  r.people.forEach(name => addPartyGuest(name));
+  updateAddButton();
+  $id('rsvp-details').hidden = false;
+}
+
+// ── Everyone on the invitation ────────────────────────────────
+let partyCounter = 0;
+function addPartyGuest(name) {
+  const n = ++partyCounter;
+  const card = document.createElement('div');
+  card.className = 'party-guest';
+  card.setAttribute('role', 'group');
+  card.innerHTML = `
+    <div class="party-head"></div>
+    <div class="party-toggle">
+      <label><input type="radio" name="attend-${n}" value="yes"><span>Joyfully accepts</span></label>
+      <label><input type="radio" name="attend-${n}" value="no"><span>Regretfully declines</span></label>
+    </div>
+    <input type="text" class="party-dietary" placeholder="Dietary restrictions (optional)" aria-label="Dietary restrictions" maxlength="300" hidden>`;
+  const head = card.querySelector('.party-head');
+  if (name) {
+    const el = document.createElement('span');
+    el.className = 'party-name';
+    el.textContent = name;
+    head.appendChild(el);
+    card.dataset.name = name;
+    card.setAttribute('aria-label', name);
+  } else {
+    head.innerHTML = `<input type="text" class="party-new-name" placeholder="Guest's full name" aria-label="Guest's full name" maxlength="100">
+      <button type="button" class="btn-remove-guest" aria-label="Remove this guest">&times;</button>`;
+    card.setAttribute('aria-label', 'Additional guest');
+    card.querySelector('.party-toggle').remove(); // an added guest is coming
+    card.querySelector('.party-dietary').hidden = false;
+    head.querySelector('.btn-remove-guest').addEventListener('click', () => { card.remove(); updateAddButton(); });
   }
+  card.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+    card.querySelector('.party-dietary').hidden = r.value !== 'yes';
+  }));
+  $id('rsvp-party').appendChild(card);
+  return card;
 }
 
-function addGuestRow() {
-  if (additionalGuestCount >= MAX_ADDITIONAL_GUESTS) return;
-  additionalGuestCount++;
-  const rowsWrap = document.getElementById('additional-guest-rows');
-  const row = document.createElement('div');
-  row.className = 'additional-guest-row';
-  row.innerHTML = `
-    <input type="text" class="additional-guest-name" placeholder="Guest ${additionalGuestCount} full name" />
-    <button type="button" class="btn-remove-guest" aria-label="Remove">&times;</button>
-  `;
-  row.querySelector('.btn-remove-guest').addEventListener('click', () => {
-    row.remove();
-    additionalGuestCount--;
-    renumberGuestPlaceholders();
-  });
-  rowsWrap.appendChild(row);
+function updateAddButton() {
+  $id('btn-add-guest').hidden = !invitation || $id('rsvp-party').children.length >= invitation.maxParty;
 }
 
-function rebuildGuestRows(count) {
-  const rowsWrap = document.getElementById('additional-guest-rows');
-  rowsWrap.innerHTML = '';
-  additionalGuestCount = 0;
-  for (let i = 0; i < count; i++) addGuestRow();
-}
-
-function renumberGuestPlaceholders() {
-  const inputs = document.querySelectorAll('.additional-guest-name');
-  inputs.forEach((input, i) => {
-    input.placeholder = `Guest ${i + 1} full name`;
+// ── Send the reply ────────────────────────────────────────────
+function collectParty() {
+  return Array.from($id('rsvp-party').children).map(card => {
+    const added = card.querySelector('.party-new-name');
+    const picked = card.querySelector('input[type=radio]:checked');
+    const attending = added ? true : (picked ? picked.value === 'yes' : null);
+    return {
+      name: added ? added.value.trim() : card.dataset.name,
+      attending,
+      dietary: attending ? card.querySelector('.party-dietary').value.trim() : ''
+    };
   });
 }
 
-function collectAdditionalGuestNames() {
-  return Array.from(document.querySelectorAll('.additional-guest-name'))
-    .map(i => i.value.trim())
-    .filter(Boolean);
-}
-
-// ── RSVP Submission (Formspree) ──────────────────────────────
 async function handleRsvp(e) {
   e.preventDefault();
-  const btn = e.target;
+  if (!invitation) return;
+  const guests = collectParty();
+  const email = $id('rsvp-email').value.trim();
+  const note = $id('rsvp-note').value.trim();
+  const fail = msg => { $id('rsvp-error').textContent = msg; };
+  fail('');
 
-  // If a guest-list backend is configured, require a verified match
-  // before allowing submission — this is the real access control
-  // (server-checked), not just a password on the page.
-  if (GUEST_LIST_API_URL && !guestVerified) {
-    alert('Please use "Find Me" above and confirm your invitation before submitting.');
-    return;
-  }
+  const undecided = guests.find(g => g.attending === null);
+  if (undecided) return fail(`Please let us know if ${undecided.name} will be attending.`);
+  if (guests.some(g => !g.name)) return fail("Please enter your guest's full name, or remove them.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter a valid email address.');
 
-  const additionalGuests = collectAdditionalGuestNames();
-  const totalGuestCount = 1 + additionalGuests.length;
-
-  const payload = {
-    firstName: document.getElementById('rsvp-first').value.trim(),
-    lastName:  document.getElementById('rsvp-last').value.trim(),
-    email:     document.getElementById('rsvp-email').value.trim(),
-    attending: document.getElementById('rsvp-attending').value,
-    totalGuests: totalGuestCount,
-    additionalGuestNames: additionalGuests.join(', '),
-    note:      document.getElementById('rsvp-note').value.trim(),
-    _subject:  `RSVP: ${document.getElementById('rsvp-first').value.trim()} ${document.getElementById('rsvp-last').value.trim()}`
-  };
-
-  if (!payload.firstName || !payload.lastName || !payload.email || !payload.attending) {
-    alert('Please fill in your name, email, and whether you can attend.');
-    return;
-  }
-
-  btn.textContent = 'Sending…';
+  const btn = $id('btn-rsvp');
   btn.disabled = true;
+  btn.textContent = 'Sending…';
 
+  // 1) Save to the Google Sheet
+  let saved = false;
+  if (invitation.id) {
+    try {
+      const r = await fetchJson(GUEST_LIST_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ invitationId: invitation.id, replyId: rsvpReplyId, guests, email, note })
+      });
+      if (!r.ok) throw new Error(r.error);
+      saved = true;
+    } catch (err) { console.error('RSVP was not saved to the sheet', err); }
+  }
+
+  // 2) Email the couple
+  const coming = guests.filter(g => g.attending);
+  let emailed = false;
   try {
-    if (RSVP_FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')) throw new Error('not-configured');
-    const res = await fetch(RSVP_FORMSPREE_ENDPOINT, {
+    await fetchJson(RSVP_FORMSPREE_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        _subject: `RSVP: ${invitation.name} (${coming.length} attending)`,
+        invitation: invitation.name,
+        attending: coming.map(g => g.name).join(', ') || 'None',
+        declining: guests.filter(g => !g.attending).map(g => g.name).join(', ') || 'None',
+        totalAttending: coming.length,
+        dietary: coming.filter(g => g.dietary).map(g => `${g.name}: ${g.dietary}`).join('; ') || 'None',
+        email, note,
+        savedToGoogleSheet: saved ? 'Yes' : 'NO, please add this reply by hand'
+      })
     });
-    if (!res.ok) throw new Error('send-failed');
-  } catch (err) {
-    // proceed to thank-you regardless (works even before Formspree is set up)
-  } finally {
-    btn.textContent = 'Thank You — We Cannot Wait to Celebrate With You ♡';
-    btn.style.background = 'var(--burgundy-mid)';
-    btn.style.color = '#fff';
-    btn.style.letterSpacing = '0.1em';
-    btn.disabled = true;
+    emailed = true;
+  } catch (err) { console.error('RSVP email was not sent', err); }
+
+  btn.disabled = false;
+  btn.textContent = 'Send Your Response';
+
+  // Only say thank you if the reply reached at least one of the two places
+  if (!saved && !emailed) {
+    return fail("Your response didn't go through. Nothing you entered has been lost, so please try again in a moment. If it keeps happening, please reach out to us directly.");
   }
+  showRsvpDone(coming);
 }
+
+function showRsvpDone(coming) {
+  const done = $id('rsvp-done');
+  done.innerHTML = '<h3></h3><p></p>';
+  done.querySelector('h3').textContent = coming.length ? 'Thank you. We cannot wait to celebrate with you ♡' : 'Thank you for letting us know. You will be missed ♡';
+  done.querySelector('p').textContent = coming.length ? 'Attending: ' + coming.map(g => g.name).join(', ') + '.' : '';
+  $id('rsvp-details').hidden = true;
+  setLookupStatus('');
+  done.hidden = false;
+  done.focus();
+}
+
+$id('guest-lookup-form').addEventListener('submit', lookupGuest);
+$id('rsvp-details').addEventListener('submit', handleRsvp);
+$id('btn-add-guest').addEventListener('click', () => { addPartyGuest('').querySelector('input').focus(); updateAddButton(); });
 
 
 // ── WORDLE GAME ─────────────────────────────────────────
