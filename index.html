@@ -2048,25 +2048,9 @@ window.addEventListener('scroll', () => {
 //  RSVP SETUP
 // ══════════════════════════════════════════════════════════════
 
-// 1) Formspree endpoint for RSVP submissions.
-const RSVP_FORMSPREE_ENDPOINT = "https://formspree.io/f/myegbopr";
-
-// 2) Guest-list backend (Google Apps Script Web App).
-//    This replaces a public CSV export: your guest list stays PRIVATE
-//    inside a Google Sheet only you can open. The Apps Script endpoint
-//    below is the only thing exposed publicly, and it only ever returns
-//    a yes/no match (plus safe fields like party size) — never the
-//    full guest list. See the setup guide for the Apps Script code
-//    to paste in and deploy.
-const GUEST_LIST_API_URL = "https://script.google.com/macros/s/AKfycbwWTQiOZp9km6K6v5WbiQaayINlN2eEbTJVF0BIYLTkBrdbLEgPxGz6huiSyvzbUJ9t/exec"; // e.g. "https://script.google.com/macros/s/XXXXX/exec"
-
-// Simple HTML-escaping so nothing typed into these fields can execute
-// as code if it's ever echoed back into the page (basic XSS hygiene).
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
+// Google Apps Script web app. It looks up invitations in the private guest
+// list, saves each reply to the "RSVPs" tab and emails the couple.
+const GUEST_LIST_API_URL = "https://script.google.com/macros/s/AKfycbwWTQiOZp9km6K6v5WbiQaayINlN2eEbTJVF0BIYLTkBrdbLEgPxGz6huiSyvzbUJ9t/exec";
 
 // ── Find the invitation ───────────────────────────────────────
 let invitation = null;   // { id, name, notes, people, maxParty }
@@ -2111,7 +2095,7 @@ async function lookupGuest(e) {
         : "We couldn't find that name. Please try it as it appears on your invitation, or reach out to us directly.", 'notfound');
       return;
     }
-    const results = data.results || [legacyResult(data, typed)];
+    const results = data.results;
     if (results.length === 1) chooseInvitation(results[0]);
     else showChoices(results);
   } catch (err) {
@@ -2120,12 +2104,6 @@ async function lookupGuest(e) {
   } finally {
     $id('btn-lookup').disabled = false;
   }
-}
-
-// Reads answers from the earlier version of the guest list script
-function legacyResult(data, typed) {
-  const size = String(data.partySize || '1');
-  return { id: '', name: data.name, notes: data.notes, people: [typed], maxParty: size.includes('+') ? 10 : (parseInt(size, 10) || 1) };
 }
 
 function showChoices(results) {
@@ -2229,49 +2207,21 @@ async function handleRsvp(e) {
   btn.disabled = true;
   btn.textContent = 'Sending…';
 
-  // 1) Save to the Google Sheet
-  let saved = false;
-  if (invitation.id) {
-    try {
-      const r = await fetchJson(GUEST_LIST_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ invitationId: invitation.id, replyId: rsvpReplyId, guests, email, note })
-      });
-      if (!r.ok) throw new Error(r.error);
-      saved = true;
-    } catch (err) { console.error('RSVP was not saved to the sheet', err); }
-  }
-
-  // 2) Email the couple
-  const coming = guests.filter(g => g.attending);
-  let emailed = false;
   try {
-    await fetchJson(RSVP_FORMSPREE_ENDPOINT, {
+    const r = await fetchJson(GUEST_LIST_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: `RSVP: ${invitation.name} (${coming.length} attending)`,
-        invitation: invitation.name,
-        attending: coming.map(g => g.name).join(', ') || 'None',
-        declining: guests.filter(g => !g.attending).map(g => g.name).join(', ') || 'None',
-        totalAttending: coming.length,
-        dietary: coming.filter(g => g.dietary).map(g => `${g.name}: ${g.dietary}`).join('; ') || 'None',
-        email, note,
-        savedToGoogleSheet: saved ? 'Yes' : 'NO, please add this reply by hand'
-      })
-    });
-    emailed = true;
-  } catch (err) { console.error('RSVP email was not sent', err); }
-
-  btn.disabled = false;
-  btn.textContent = 'Send Your Response';
-
-  // Only say thank you if the reply reached at least one of the two places
-  if (!saved && !emailed) {
-    return fail("Your response didn't go through. Nothing you entered has been lost, so please try again in a moment. If it keeps happening, please reach out to us directly.");
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ invitationId: invitation.id, replyId: rsvpReplyId, guests, email, note })
+    }, 40000);
+    if (!r.ok) throw new Error(r.error);
+    showRsvpDone(guests.filter(g => g.attending)); // only once the reply is saved
+  } catch (err) {
+    console.error('RSVP was not saved', err);
+    fail("Your response didn't go through. Nothing you entered has been lost, so please try again in a moment. If it keeps happening, please reach out to us directly.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send Your Response';
   }
-  showRsvpDone(coming);
 }
 
 function showRsvpDone(coming) {

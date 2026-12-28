@@ -417,6 +417,10 @@
   }
   .modal-submit:hover { background: var(--tiffany-deep); letter-spacing: 0.24em; }
 
+  .modal-error { font-family: 'EB Garamond', serif; font-size: 1.05rem; line-height: 1.45; color: #A3333D; text-align: center; margin-top: 0.8rem; }
+  .modal-error:empty { display: none; }
+  .modal-submit:disabled { opacity: 0.6; cursor: default; }
+
   .modal-shop {
     text-align: center;
     margin-top: 1.2rem;
@@ -505,6 +509,7 @@
     <select id="claim-qty"></select>
 
     <button class="modal-submit" onclick="submitClaim()">Register My Gift</button>
+    <p class="modal-error" id="modal-error" role="alert"></p>
 
     <p class="modal-shop">
       Haven't purchased yet? Visit <a href="https://www.tiffany.com" target="_blank" rel="noopener" id="modal-shop-link">Tiffany &amp; Co. →</a>
@@ -519,14 +524,10 @@
 </footer>
 
 <script>
-// ══════════════════════════════════════════════════════════════
-//  ⚙️  SETUP — paste your Formspree endpoint here to receive
-//      an email each time a guest registers a gift.
-//      1. Sign up free at https://formspree.io
-//      2. Create a form, copy its endpoint (https://formspree.io/f/xxxxxxx)
-//      3. Replace YOUR_FORM_ID below.
-// ══════════════════════════════════════════════════════════════
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+// Google Apps Script web app. It saves each gift to the "Gifts" tab of the
+// guest list sheet, emails the couple and keeps the "still needed" counts.
+// If you add an item or change a quantity below, update GIFT_ITEMS in the script too.
+const GIFTS_API_URL = "https://script.google.com/macros/s/AKfycbwWTQiOZp9km6K6v5WbiQaayINlN2eEbTJVF0BIYLTkBrdbLEgPxGz6huiSyvzbUJ9t/exec";
 
 // ── REGISTRY ITEMS (edit freely) ───────────────────────────────
 // Grouped by collection. price = per-item. qty = how many you'd like.
@@ -569,8 +570,9 @@ const ICONS = {
   vase:   '<svg class="reg-item-icon" viewBox="0 0 48 48"><path d="M18 6 h12 v6 q6 6 6 16 t-12 14 t-12 -14 t6 -16 z"/></svg>'
 };
 
-let claimed = {};   // { itemId: count }  — resets per visit unless a backend is added
+let claimed = {};   // { itemId: how many are already gifted }, loaded from the Gifts tab
 let currentItem = null;
+let giftReplyId = ''; // stays the same on a retry so a gift is never saved twice
 const MODAL_FORM_HTML = document.getElementById('modal-content').innerHTML;
 
 function render() {
@@ -631,23 +633,28 @@ function openModal(itemId) {
   const item = findItem(itemId);
   if (!item) return;
   currentItem = item;
+  giftReplyId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   document.getElementById('modal-content').innerHTML = MODAL_FORM_HTML;
 
   document.getElementById('modal-item-name').innerHTML = item.name;
   document.getElementById('modal-shop-link').href = item.url;
 
   const remaining = item.qty - (claimed[item.id] || 0);
-  const sel = document.getElementById('claim-qty');
-  sel.innerHTML = '';
-  for (let i = 1; i <= remaining; i++) {
-    const opt = document.createElement('option');
-    opt.value = i; opt.textContent = i;
-    sel.appendChild(opt);
-  }
+  fillQuantities(remaining);
 
   document.getElementById('guest-name').value = '';
   document.getElementById('guest-email').value = '';
   document.getElementById('modal-overlay').classList.add('show');
+}
+
+function fillQuantities(max) {
+  const sel = document.getElementById('claim-qty');
+  sel.innerHTML = '';
+  for (let i = 1; i <= max; i++) {
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = i;
+    sel.appendChild(opt);
+  }
 }
 
 function closeModal() {
@@ -655,43 +662,64 @@ function closeModal() {
   currentItem = null;
 }
 
+async function callGifts(url, options) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 40000);
+  try {
+    const res = await fetch(url, { ...options, signal: ctl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+
+async function loadGifted() {
+  try {
+    const r = await callGifts(GIFTS_API_URL + '?gifts=1');
+    if (r.gifted) { claimed = r.gifted; render(); }
+  } catch (err) { console.error('Could not load gift counts', err); }
+}
+
 async function submitClaim() {
+  const item  = currentItem;
   const name  = document.getElementById('guest-name').value.trim();
   const email = document.getElementById('guest-email').value.trim();
-  const qty   = document.getElementById('claim-qty').value;
+  const quantity = parseInt(document.getElementById('claim-qty').value, 10);
+  const error = document.getElementById('modal-error');
+  error.textContent = '';
 
-  if (!name || !email) {
-    alert('Please enter your name and email so we know who to thank!');
-    return;
-  }
-
-  const payload = {
-    item: currentItem.name.replace(/&amp;/g, '&'),
-    quantity: qty,
-    name: name,
-    email: email,
-    _subject: `Registry Gift: ${name} → ${currentItem.name.replace(/&amp;/g,'&')}`
-  };
+  if (!name) { error.textContent = 'Please enter your name so we know whom to thank.'; return; }
+  if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)) { error.textContent = 'Please enter a valid email address.'; return; }
 
   const btn = document.querySelector('.modal-submit');
   btn.textContent = 'Sending…';
   btn.disabled = true;
 
+  let result = null;
   try {
-    if (FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')) throw new Error('not-configured');
-    const res = await fetch(FORMSPREE_ENDPOINT, {
+    result = await callGifts(GIFTS_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ type: 'gift', itemId: item.id, quantity, name, email, replyId: giftReplyId })
     });
-    if (!res.ok) throw new Error('send-failed');
-  } catch (err) {
-    // proceed to thank-you regardless (works even before Formspree is set up)
-  } finally {
-    if (currentItem) claimed[currentItem.id] = (claimed[currentItem.id] || 0) + parseInt(qty);
-    showThanks(name);
-    btn.textContent = 'Register My Gift';
-    btn.disabled = false;
+  } catch (err) { console.error('Gift was not saved', err); }
+
+  if (result && result.gifted) { claimed = result.gifted; render(); }
+  if (currentItem !== item) return; // the guest closed the pop-up while it was sending
+
+  if (result && result.ok) { showThanks(name); return; }
+
+  btn.textContent = 'Register My Gift';
+  btn.disabled = false;
+  if (result && result.reason === 'taken') {
+    if (result.left > 0) {
+      fillQuantities(result.left);
+      error.textContent = `Another guest just registered this piece. ${result.left} still needed.`;
+    } else {
+      btn.disabled = true;
+      error.textContent = 'Another guest has just gifted this piece. Thank you so much for thinking of us. Please choose another.';
+    }
+  } else {
+    error.textContent = "Your gift didn't go through. Please try again in a moment, or reach out to us directly.";
   }
 }
 
@@ -700,7 +728,7 @@ function showThanks(name) {
   const modal = document.getElementById('modal-content');
   modal.innerHTML = `
     <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
-    <h4>Thank you, ${name.split(' ')[0]}!</h4>
+    <h4></h4>
     <p style="font-family:'EB Garamond',serif;text-align:center;color:var(--mid);line-height:1.8;margin:1rem 0 1.5rem;">
       Your generous gift has been registered, and we are so grateful. If you haven't purchased it yet, you can do so directly at Tiffany &amp; Co.
     </p>
@@ -708,7 +736,7 @@ function showThanks(name) {
       Purchase at Tiffany &amp; Co. →
     </a>
   `;
-  render();
+  modal.querySelector('h4').textContent = `Thank you, ${name.split(' ')[0]}!`;
 }
 
 document.getElementById('modal-overlay').addEventListener('click', e => {
@@ -716,6 +744,7 @@ document.getElementById('modal-overlay').addEventListener('click', e => {
 });
 
 render();
+loadGifted();
 </script>
 </body>
 </html>
